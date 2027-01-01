@@ -1,6 +1,6 @@
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path: "assets/air_flutter_icon/android_legacy.png"
   image_path_android: "assets/air_flutter_icon/android_legacy.png"
   image_path_ios: "assets/air_flutter_icon/icon_ios.png"
