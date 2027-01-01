@@ -310,6 +310,10 @@ const server = http.createServer((req, res) => {
   delete upstreamHeaders['proxy-connection'];
   delete upstreamHeaders['accept-encoding'];
   upstreamHeaders['accept-encoding'] = 'identity';
+  // serve-sim >= 0.1.51 refuses proxied (tunnel) requests unless it was started
+  // with --auth-token and the caller presents it. The workflow starts it with
+  // the gate token, so present the same token upstream (never to the agent).
+  if (!agent) upstreamHeaders['authorization'] = `Bearer ${TOKEN}`;
 
   if (res.socket) {
     res.socket.setNoDelay(true);
@@ -411,6 +415,8 @@ server.on('upgrade', (req, socket, head) => {
       connection: 'Upgrade',
       'x-forwarded-proto': 'https',
       'x-forwarded-host': req.headers.host,
+      // Same serve-sim auth as the HTTP proxy above (input socket only).
+      ...(upstreamPort === TARGET_PORT ? { authorization: `Bearer ${TOKEN}` } : {}),
     })
       .map(([k, v]) => (Array.isArray(v) ? v.map((x) => `${k}: ${x}`).join('\r\n') : `${k}: ${v}`))
       .join('\r\n');
